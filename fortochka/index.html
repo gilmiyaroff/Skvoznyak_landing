@@ -18,8 +18,8 @@
 .methods{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.methods button{font-size:.79rem;padding-inline:3px}.gate .choices #authHint{margin:0}
 
 .head-tools{display:flex;align-items:center;gap:5px}.head-tools button{padding-inline:8px}.head-tools select{max-width:106px}.chathead{gap:7px}.chathead small{font-size:.69rem}.detail-panel{overflow:auto;overscroll-behavior:contain;padding:15px clamp(13px,4vw,28px) calc(15px + var(--safe))}.detail-panel h2{font:400 clamp(1.8rem,8vw,2.45rem)/1.12 Georgia,serif;margin:17px 0 5px}.detail-panel small{color:var(--muted)}.detail-panel .sheet{border:1px solid var(--line);background:#20302b;border-radius:14px;padding:14px;margin:14px 0}.detail-panel .sheet h3{margin:0 0 8px;font-size:.98rem}.detail-panel .row-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}.row-buttons button{font-size:.8rem}.spark{width:100%;height:auto;max-height:160px;display:block;margin-top:12px}.trend-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:.76rem}.linkButton{margin-top:7px;color:#f5d5af;background:none;border-color:#77634f;font-size:.82rem}.sections-grid{display:grid;gap:8px;margin-top:13px}.sections-grid button{text-align:left;padding:12px}.sections-grid button span{display:block;color:#d0d8d0;font-size:.77rem;margin-top:2px}
-</style></head><body>
-<section class="cover" id="cover" aria-label="Вход в Есік"><button class="door-target" id="doorTarget" aria-label="Есікті ашу" type="button"></button><div class="cover-art" aria-hidden="true"><div class="cover-photo"></div><div class="door-light"></div><div class="door-leaf left"></div><div class="door-leaf right"></div></div><div class="topline"><span class="brand">SKVOZNYAK</span><span class="pill">Публичное демо</span></div><div></div><div class="cover-foot"><h1 lang="kk">Есік</h1><p>Утренняя сводка по лидам и оплатам</p><button id="open" class="primary" lang="kk">Есікті ашу</button></div></section>
+#yurt3d{position:absolute;inset:0;z-index:-2;width:100%;height:100%;opacity:0;pointer-events:none}.cover.using-3d #yurt3d{opacity:1}.canvas-label{display:none}.cover.using-3d .canvas-label{display:inline}.cover.using-3d .cover-art{visibility:hidden}@media(min-width:960px){.app{width:min(100%,980px)}.detail-panel .sheet{padding:20px}.detail-panel .line{font-size:.96rem}.detail-panel .spark{max-height:235px}.detail-panel .sections-grid{grid-template-columns:1fr 1fr}.message{max-width:min(90%,670px)}} </style></head><body>
+<section class="cover" id="cover" aria-label="Вход в Есік"><button class="door-target" id="doorTarget" aria-label="Есікті ашу" type="button"></button><canvas id="yurt3d" aria-hidden="true"></canvas><div class="cover-art" aria-hidden="true"><div class="cover-photo"></div><div class="door-light"></div><div class="door-leaf left"></div><div class="door-leaf right"></div></div><div class="topline"><span class="brand">SKVOZNYAK</span><span class="pill"><span class="canvas-label">3D · </span>Публичное демо</span></div><div></div><div class="cover-foot"><h1 lang="kk">Есік</h1><p>Утренняя сводка по лидам и оплатам</p><button id="open" class="primary" lang="kk">Есікті ашу</button></div></section>
 <dialog id="gate" class="gate"><div class="minor">ДЕМОНСТРАЦИЯ ВХОДА</div><h2>Доступ к сводке</h2><p>В рабочем продукте здесь появится защищённый вход. В этой версии только вымышленные данные: пароль, Face ID и отпечаток не запрашиваются.</p><div class="choices"><div id="authMethods" class="methods"><button type="button" data-demo-method="Apple">Через Apple</button><button type="button" data-demo-method="Google">Через Google</button><button type="button" data-demo-method="Телефон">По телефону</button></div><p id="authHint" class="minor" role="status">Это макет входа. Для просмотра не надо вводить данные.</p><button id="enter" class="primary" type="button">Продолжить в демо</button><button id="repeat" type="button">Пример следующего входа</button></div><button id="cancel" type="button" data-back>Назад</button></dialog>
 <main class="app" id="app" hidden><header><div class="chathead"><div><h1 lang="kk">Есік</h1><small>SKVOZNYAK · Синтетические данные</small></div><div class="head-tools"><select id="periodSelect" aria-label="Период отчёта"></select><button id="allSections" type="button">Разделы</button></div></div><form id="custom" hidden><div class="date-row"><label>С <input id="from" type="date" required></label><label>По <input id="to" type="date" required></label><button type="submit">Показать</button></div><span id="dateError" class="minor" role="alert"></span></form></header><div id="thread" class="thread" role="log" aria-live="polite" tabindex="0"></div><section id="detailPanel" class="detail-panel" aria-label="Детализация" hidden><button id="backChat" type="button">← К чату</button><div id="detailBody"></div></section><footer id="chatFooter"><div id="actions" class="actions" aria-label="Что посмотреть"></div></footer></main>
 <script>
@@ -115,5 +115,104 @@ function render(){
   b.addEventListener('click',()=>{view=key==='back'?null:key;render();$('actions').children[i]?.focus();});controls.push(b);
  }
  $('actions').replaceChildren(...controls);if(detailPage)renderDetail();else $('thread').scrollTop=view?$('thread').scrollHeight:0;
+}
+</script><script type="module">
+const param=new URLSearchParams(location.search), media=matchMedia('(prefers-reduced-motion: reduce)');
+if(param.get('scene')==='3d'&&!media.matches&&!document.querySelector('#cover').hidden) setup().catch(()=>{});
+async function setup(){
+ const canvas=document.querySelector('#yurt3d'), cover=document.querySelector('#cover');
+ const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js');
+ if(cover.hidden||cover.classList.contains('opening')||media.matches)return;
+ const scene=new THREE.Scene();scene.background=new THREE.Color('#131513');scene.fog=new THREE.Fog('#231b15',9,21);
+ const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power'});
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.28;
+ const camera=new THREE.PerspectiveCamera(57,1,.09,32);camera.position.set(0,1.53,3.94);
+ const r=(seed,n)=>((Math.sin((seed+n)*55.87)*43758.878)%1+1)%1;
+ function texture(type){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');if(!g)throw Error('2D canvas required');
+  const im=g.createImageData(256,256);
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+   const i=(y*256+x)*4,n=r(234,x+y*256)*15,f=type==='wood'?(Math.sin(x*.51+Math.sin(y*.036)*2)*5+Math.sin(x*.13+y*.008)*10):Math.cos(y*.9+x*.2)*3;
+   const color=type==='wood'?[111,67,40]:type==='floor'?[68,46,34]:[135,109,82];color.forEach((v,j)=>im.data[i+j]=v+n+f);im.data[i+3]=255;
+  }
+  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(type==='felt'?10:2,type==='felt'?3:2);return t;
+ }
+ const wood=texture('wood'),felt=texture('felt'),floor=texture('floor');
+ const mat=(color,map=null,roughness=.93)=>new THREE.MeshStandardMaterial({color,map,roughness,metalness:0});
+ const feltMat=new THREE.MeshStandardMaterial({color:'#9d8b70',map:felt,side:THREE.BackSide,roughness:1}), floorMat=mat('#796c5f',floor);
+ const walnut=mat('#bc855b',wood),dark=mat('#643d28',wood),brass=new THREE.MeshStandardMaterial({color:'#5f4531',roughness:.45,metalness:.57});
+ function add(geo,material,x,y,z,parent=scene,shadow=true){
+  const m=new THREE.Mesh(geo,material);m.position.set(x,y,z);m.castShadow=shadow;m.receiveShadow=shadow;parent.add(m);return m;
+ }
+ const box=(w,h,d,m,x,y,z,p=scene,shadow=true)=>add(new THREE.BoxGeometry(w,h,d),m,x,y,z,p,shadow);
+ const stick=(a,b,thick,m,p=scene)=>{const va=new THREE.Vector3(...a),vb=new THREE.Vector3(...b),d=new THREE.Vector3().subVectors(vb,va),mid=va.clone().lerp(vb,.5);const mesh=box(thick,d.length(),thick,m,mid.x,mid.y,mid.z,p);mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());return mesh};
+ const radius=5.1,zDoor=-3.63,H=2.52,W=1.065;
+ add(new THREE.CylinderGeometry(radius,radius,2.53,64,1,true),feltMat,0,1.25,0,scene,false).receiveShadow=true;
+ add(new THREE.CylinderGeometry(1.18,radius,1.54,64,1,true),feltMat,0,3.27,0,scene,false).receiveShadow=true;
+ const ground=add(new THREE.CircleGeometry(radius,64),floorMat,0,.015,0);ground.rotation.x=-Math.PI/2;
+ for(let i=0;i<22;i++){
+  const a=i*Math.PI/11,d=a+.22;
+  stick([radius*Math.cos(a)*.977,2.44,radius*Math.sin(a)*.977],[1.17*Math.cos(a),4.035,1.17*Math.sin(a)],.045,dark);
+  stick([radius*Math.cos(a)*.961,.24,radius*Math.sin(a)*.961],[radius*Math.cos(d)*.961,2.39,radius*Math.sin(d)*.961],.047,walnut);
+  stick([radius*Math.cos(d)*.954,.25,radius*Math.sin(d)*.954],[radius*Math.cos(a)*.954,2.39,radius*Math.sin(a)*.954],.046,walnut);
+ }
+ for(const r0 of [1.08,1.18]){
+  const sh=add(new THREE.TorusGeometry(r0,.046,9,64),walnut,0,4.02,0);sh.rotation.x=Math.PI/2;
+ }
+ for(let i=-1;i<=1;i++){
+  const t=i*.27,e=Math.sqrt(1.07*1.07-t*t);
+  stick([-e,4.025,t],[e,4.025,t],.035,walnut);
+  stick([t,4.034,-e],[t,4.034,e],.035,walnut);
+ }
+ const wallPanel=mat('#baa28c',felt);
+ box(2.9,2.57,.15,wallPanel,-2.64,1.285,zDoor-.12);box(2.9,2.57,.15,wallPanel,2.64,1.285,zDoor-.12);
+ const opening=add(new THREE.PlaneGeometry(2.15,H),new THREE.MeshBasicMaterial({color:'#fbd8a3'}),0,H/2,zDoor-.14,scene,false);
+ box(.14,H+.21,.23,dark,-W-.066,H/2,zDoor);box(.14,H+.21,.23,dark,W+.066,H/2,zDoor);
+ box(2.52,.18,.26,walnut,0,H+.035,zDoor);box(2.49,.092,.23,dark,0,.05,zDoor+.035);
+ const left=new THREE.Group(),right=new THREE.Group();left.position.set(-W,H/2,zDoor+.05);right.position.set(W,H/2,zDoor+.05);scene.add(left,right);
+ function panel(g,sign){
+  const x=sign*W*.5,mesh=box(W-.007,H-.11,.08,walnut,x,0,0,g);
+  const face=add(new THREE.PlaneGeometry(W-.01,H-.112),new THREE.MeshStandardMaterial({color:'#e1b089',map:wood,roughness:.93}),x,0,.043,g,false);
+  for(const y of [-.95,0,.95])box(W-.09,.071,.057,dark,x,y,.064,g);
+  for(const y of [-.91,.91])box(.11,.105,.042,brass,sign*.053,y,.09,g);
+  const ring=add(new THREE.TorusGeometry(.064,.014,9,20),brass,sign*(W-.20),-.04,.11,g);ring.rotation.x=.17;
+  return face;
+ }
+ const l=panel(left,1),q=panel(right,-1);
+ const pic=new Image();pic.onload=()=>{
+  if(disposed)return;
+  const dim=pic.naturalWidth;
+  [l,q].forEach((m,i)=>{const c=document.createElement('canvas');c.width=256;c.height=544;const g=c.getContext('2d');if(!g)return;g.drawImage(pic,dim*(i===0?.231:.504),pic.naturalHeight*.288,dim*.273,pic.naturalHeight*.438,0,0,c.width,c.height);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;m.material.map=t;m.material.color.set('#f2d2a9');m.material.needsUpdate=true;});
+ };pic.src='./yurt-interior.png';
+ const chest=new THREE.Group();chest.position.set(-2.05,0,-2.65);chest.rotation.y=.16;scene.add(chest);
+ box(1.12,.39,.48,dark,0,.24,0,chest);box(1.17,.095,.5,walnut,0,.46,0,chest);box(1.14,.058,.485,walnut,0,.066,0,chest);box(.12,.10,.02,brass,0,.30,.253,chest);
+ for(const x of [-.39,.39])box(.039,.34,.019,brass,x,.24,.245,chest);
+ scene.add(new THREE.HemisphereLight('#f2d6b1','#513e37',1.6));
+ const warm=new THREE.PointLight('#ffbd82',16,10,2);warm.position.set(-1.8,2.06,-1.7);scene.add(warm);
+ const sun=new THREE.DirectionalLight('#ffdbab',2.5);sun.position.set(-.76,5.3,1.35);sun.target.position.set(-2.12,.24,-.40);scene.add(sun,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(768,768);sun.shadow.camera.left=-3.4;sun.shadow.camera.right=3.4;sun.shadow.camera.top=3.4;sun.shadow.camera.bottom=-3.4;sun.shadow.bias=-.00025;
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.28,1.0,3.82,24,1,true),new THREE.MeshBasicMaterial({color:'#e3ba81',side:THREE.DoubleSide,transparent:true,opacity:.045,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.set(-1.45,2.10,.60);beam.rotation.z=-.33;beam.rotation.x=.21;scene.add(beam);
+ const dustGeom=new THREE.BufferGeometry(),coords=new Float32Array(26*3);
+ for(let k=0;k<26;k++){coords[k*3]=-2.25+r(9,k)*1.45;coords[k*3+1]=.42+r(14,k)*3.15;coords[k*3+2]=-1.2+r(91,k)*2.9;}
+ dustGeom.setAttribute('position',new THREE.BufferAttribute(coords,3));const dust=new THREE.Points(dustGeom,new THREE.PointsMaterial({color:'#ffe2a9',size:.018,opacity:.52,transparent:true,depthWrite:false}));scene.add(dust);
+ let x=0,y=0,first=0,anim=0,raf=0,disposed=false,visible=true,paintAt=0;const started=performance.now();
+ const point=e=>{if(e.pointerType==='mouse'){x=(e.clientX/innerWidth-.5)*.33;y=(e.clientY/innerHeight-.5)*.12}};
+ const resize=()=>{const w=cover.clientWidth,h=cover.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.fov=w<h?62:45;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,w<h?1.1:1.4));renderer.setSize(w,h,false)};
+ const close=()=>{if(disposed)return;disposed=true;cancelAnimationFrame(raf);cover.removeEventListener('pointermove',point);window.removeEventListener('resize',resize);document.removeEventListener('visibilitychange',visibility);media.removeEventListener?.('change',motion);
+  const geos=new Set, mats=new Set, maps=new Set;scene.traverse(o=>{if(o.geometry)geos.add(o.geometry);if(o.material){mats.add(o.material);if(o.material.map)maps.add(o.material.map);}});for(const g of geos)g.dispose();for(const m of mats)m.dispose();for(const t of maps)t.dispose();renderer.dispose();cover.classList.remove('using-3d');
+ };
+ const visibility=()=>{visible=!document.hidden};const motion=()=>{if(media.matches)close()};
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();close()},{once:true});
+ $('enter').addEventListener('click',()=>{anim=performance.now();},{once:true});
+ cover.addEventListener('pointermove',point);window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);media.addEventListener?.('change',motion);resize();
+ function frame(now){
+  if(cover.hidden||disposed){close();return}
+  raf=requestAnimationFrame(frame);if(!visible||now-paintAt<33)return;paintAt=now;const elapsed=(now-started)/1000;
+  const t=anim?Math.min(1,(now-anim)/780):0,p=1-Math.pow(1-t,3);
+  left.rotation.y=-1.61*p;right.rotation.y=1.61*p;camera.position.x+=(x-camera.position.x)*.07;camera.position.y+=(1.53+y-camera.position.y)*.07;camera.position.z=3.94-p*2.85;camera.lookAt(.38*camera.position.x,1.79+.34*y,zDoor);
+  dust.position.y=Math.sin(elapsed*.32)*.13;dust.position.x=Math.cos(elapsed*.21)*.08;beam.material.opacity=.045+Math.sin(elapsed*.64)*.006;
+  renderer.render(scene,camera);if(!first){first=1;cover.classList.add('using-3d')}
+ }
+ raf=requestAnimationFrame(frame);
 }
 </script></body></html>
