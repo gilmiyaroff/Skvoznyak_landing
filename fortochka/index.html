@@ -16,10 +16,12 @@
 .door-target{background:transparent!important;border:0!important;position:absolute;left:18%;right:18%;top:28%;bottom:23%;z-index:1;padding:0;min-height:0}.cover-foot,.topline{z-index:2;pointer-events:none}.cover-foot button{pointer-events:auto}
 .cover:not(.opening) .cover-art{transform:scale(1.034) translate(var(--pan-x,0px),var(--pan-y,0px));transition:transform 150ms ease-out}.cover.peek .cover-art .door-leaf.left{transform:rotateY(-11deg)}.cover.peek .cover-art .door-leaf.right{transform:rotateY(11deg)}.cover.peek .cover-art .door-light{opacity:.45}
 .methods{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.methods button{font-size:.79rem;padding-inline:3px}.gate .choices #authHint{margin:0}
+
+.head-tools{display:flex;align-items:center;gap:5px}.head-tools button{padding-inline:8px}.head-tools select{max-width:106px}.chathead{gap:7px}.chathead small{font-size:.69rem}.detail-panel{overflow:auto;overscroll-behavior:contain;padding:15px clamp(13px,4vw,28px) calc(15px + var(--safe))}.detail-panel h2{font:400 clamp(1.8rem,8vw,2.45rem)/1.12 Georgia,serif;margin:17px 0 5px}.detail-panel small{color:var(--muted)}.detail-panel .sheet{border:1px solid var(--line);background:#20302b;border-radius:14px;padding:14px;margin:14px 0}.detail-panel .sheet h3{margin:0 0 8px;font-size:.98rem}.detail-panel .row-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}.row-buttons button{font-size:.8rem}.spark{width:100%;height:auto;max-height:160px;display:block;margin-top:12px}.trend-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:.76rem}.linkButton{margin-top:7px;color:#f5d5af;background:none;border-color:#77634f;font-size:.82rem}.sections-grid{display:grid;gap:8px;margin-top:13px}.sections-grid button{text-align:left;padding:12px}.sections-grid button span{display:block;color:#d0d8d0;font-size:.77rem;margin-top:2px}
 </style></head><body>
 <section class="cover" id="cover" aria-label="Вход в Есік"><button class="door-target" id="doorTarget" aria-label="Есікті ашу" type="button"></button><div class="cover-art" aria-hidden="true"><div class="cover-photo"></div><div class="door-light"></div><div class="door-leaf left"></div><div class="door-leaf right"></div></div><div class="topline"><span class="brand">SKVOZNYAK</span><span class="pill">Публичное демо</span></div><div></div><div class="cover-foot"><h1 lang="kk">Есік</h1><p>Утренняя сводка по лидам и оплатам</p><button id="open" class="primary" lang="kk">Есікті ашу</button></div></section>
 <dialog id="gate" class="gate"><div class="minor">ДЕМОНСТРАЦИЯ ВХОДА</div><h2>Доступ к сводке</h2><p>В рабочем продукте здесь появится защищённый вход. В этой версии только вымышленные данные: пароль, Face ID и отпечаток не запрашиваются.</p><div class="choices"><div id="authMethods" class="methods"><button type="button" data-demo-method="Apple">Через Apple</button><button type="button" data-demo-method="Google">Через Google</button><button type="button" data-demo-method="Телефон">По телефону</button></div><p id="authHint" class="minor" role="status">Это макет входа. Для просмотра не надо вводить данные.</p><button id="enter" class="primary" type="button">Продолжить в демо</button><button id="repeat" type="button">Пример следующего входа</button></div><button id="cancel" type="button" data-back>Назад</button></dialog>
-<main class="app" id="app" hidden><header><div class="chathead"><div><h1 lang="kk">Есік</h1><small>SKVOZNYAK · Синтетические данные</small></div><select id="periodSelect" aria-label="Период отчёта"></select></div><form id="custom" hidden><div class="date-row"><label>С <input id="from" type="date" required></label><label>По <input id="to" type="date" required></label><button type="submit">Показать</button></div><span id="dateError" class="minor" role="alert"></span></form></header><div id="thread" class="thread" role="log" aria-live="polite" tabindex="0"></div><footer><div id="actions" class="actions" aria-label="Что посмотреть"></div></footer></main>
+<main class="app" id="app" hidden><header><div class="chathead"><div><h1 lang="kk">Есік</h1><small>SKVOZNYAK · Синтетические данные</small></div><div class="head-tools"><select id="periodSelect" aria-label="Период отчёта"></select><button id="allSections" type="button">Разделы</button></div></div><form id="custom" hidden><div class="date-row"><label>С <input id="from" type="date" required></label><label>По <input id="to" type="date" required></label><button type="submit">Показать</button></div><span id="dateError" class="minor" role="alert"></span></form></header><div id="thread" class="thread" role="log" aria-live="polite" tabindex="0"></div><section id="detailPanel" class="detail-panel" aria-label="Детализация" hidden><button id="backChat" type="button">← К чату</button><div id="detailBody"></div></section><footer id="chatFooter"><div id="actions" class="actions" aria-label="Что посмотреть"></div></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), names=['Meta','Google','Органика / прочее'];
@@ -63,6 +65,39 @@ for(const [key,[label]] of Object.entries(presets)){const o=document.createEleme
 for(const id of ['from','to']){$(id).min=iso(-limit);$(id).max=iso(0)}$('from').value=iso(-6);$('to').value=iso(0);
 $('periodSelect').addEventListener('change',()=>{mode=$('periodSelect').value;$('custom').hidden=mode!=='custom';$('dateError').textContent='';if(mode==='custom'){$('from').focus();return}start=presets[mode][1];end=0;view=null;render()});
 $('custom').addEventListener('submit',e=>{e.preventDefault();const lo=ledger.find(d=>iso(d.i)===$('from').value)?.i,hi=ledger.find(d=>iso(d.i)===$('to').value)?.i;if(lo===undefined||hi===undefined||lo>hi){$('dateError').textContent='Дата начала должна быть не позже даты окончания.';return}$('dateError').textContent='';start=lo;end=hi;view=null;render()});
+const pages={sales:['Продажи','Оплаты и движение по воронке'],marketing:['Реклама','Каналы, CTR, CPL и расходы'],social:['Соцсети','Instagram, TikTok и YouTube'],tasks:['Задачи','Выполненные и просроченные']};const socialNames=['Instagram','TikTok','YouTube'];let detailPage=null,socialActive=0,chatAnchor=null,chatScroll=0;
+function showDetails(page,trigger){
+ if(!detailPage){chatAnchor=trigger??document.activeElement;chatScroll=$('thread').scrollTop}
+ detailPage=page;$('thread').hidden=true;$('chatFooter').hidden=true;$('detailPanel').hidden=false;renderDetail();$('detailPanel').scrollTop=0;$('backChat').focus()
+}
+function closeDetails(){detailPage=null;$('detailPanel').hidden=true;$('thread').hidden=false;$('chatFooter').hidden=false;$('thread').scrollTop=chatScroll;if(chatAnchor?.isConnected)chatAnchor.focus();else $('allSections').focus()}
+$('allSections').addEventListener('click',()=>showDetails('menu',$('allSections')));$('backChat').addEventListener('click',closeDetails);
+function trend(values,label){
+ if(values.length<2)return '<p class="minor">Для графика выбери период от двух дней.</p>';
+ const width=320,bottom=96,top=11,max=Math.max(1,...values);const scale=values.map((y,i)=>[7+i*(width-14)/(values.length-1),bottom-(bottom-top)*y/max]);
+ const coords=scale.map(([x,y])=>x.toFixed(2)+','+y.toFixed(2)).join(' ');const last=scale.at(-1);
+ return '<svg class="spark" viewBox="0 0 320 105" role="img" aria-label="'+label+': от '+fmt(Math.min(...values))+' до '+fmt(max)+'"><path d="M7 20h306 M7 57h306 M7 96h306" fill="none" stroke="#476157" stroke-dasharray="4 5"/><polygon points="7,96 '+coords+' 313,96" fill="#aee6c913"/><polyline points="'+coords+'" stroke="#aee6c9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" fill="none"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3.8" fill="#ecd2aa"/></svg><div class="trend-foot"><span>'+short(start)+'</span><span>'+short(end)+'</span></div>'
+}
+function socialDays(a,j){
+ return a.rows.map(d=>{const z=d.i+limit+1;const cycle=Math.sin(z*.91+j)*.16+Math.cos(z*.31+j)*.12;const burst=z%8===(j+2)?1.29:1;const views=Math.round([16400,9200,11700][j]*(1+cycle)*burst);return {views,interactions:Math.round(views*[.043,.059,.033][j]),published:(z+j)%3===0?1:0}})
+}
+function renderDetail(){
+ if(!detailPage)return;
+ const host=$('detailBody'),a=sum(start,end),period=start===end?short(start):short(start)+' – '+short(end), head=t=>'<h2>'+t+'</h2><small>'+period+' · вымышленные данные</small>';
+ if(detailPage==='menu'){host.innerHTML=head('Разделы')+'<div class="sections-grid">'+Object.entries(pages).map(([k,[title,description]])=>'<button type="button" data-detail="'+k+'"><b>'+title+'</b><span>'+description+'</span></button>').join('')+'</div>';return}
+ if(detailPage==='social'){
+   const data=socialDays(a,socialActive),count=k=>data.reduce((n,x)=>n+x[k],0);
+   host.innerHTML=head('Соцсети')+'<div class="row-buttons">'+socialNames.map((name,j)=>'<button type="button" data-social="'+j+'" aria-pressed="'+(j===socialActive)+'">'+name+'</button>').join('')+'</div><div class="sheet"><h3>Просмотры контента</h3>'+row('Просмотры',fmt(count('views')))+row('Взаимодействия',fmt(count('interactions')))+row('Публикации',fmt(count('published')))+trend(data.map(d=>d.views),'Просмотры по дням')+'<p class="minor">Просмотры не равны уникальному охвату и не используются для атрибуции оплат.</p></div>';return
+ }
+ if(detailPage==='marketing'){
+   const rows=a.channels.map((c,j)=>row(names[j],fmt(c[3])+' лидов'+(j<2?' · CTR '+rat(c[1],c[0])+' · CPL '+money(Math.round(c[2]/c[3])):''))).join('');
+   host.innerHTML=head('Реклама')+'<div class="sheet"><h3>Лиды и расходы по каналам</h3>'+rows+row('Расходы',money(a.spend))+trend(a.rows.map(d=>d.channels[0][3]+d.channels[1][3]),'Платные лиды по дням')+'</div><button type="button" data-detail="social">Смотреть соцсети</button>';return
+ }
+ if(detailPage==='sales'){host.innerHTML=head('Продажи')+'<div class="sheet"><h3>Оплаты за период</h3>'+row('Поступления',money(a.revenue))+row('Первичные / повторные',fmt(a.primary)+' / '+fmt(a.repeat))+trend(a.rows.map(d=>d.revenue),'Поступления по дням')+'<p class="minor">Включает оплаты заявок прошлых дней.</p></div>';return}
+ host.innerHTML=head('Задачи')+'<div class="sheet"><h3>Состояние задач</h3>'+row('Создано',fmt(a.tasks+a.late))+row('Выполнены к сроку',fmt(a.tasks))+row('Просрочены',fmt(a.late))+'</div>';
+}
+$('detailBody').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.detail)showDetails(b.dataset.detail,b);else if(b.dataset.social!==undefined){socialActive=Number(b.dataset.social);renderDetail();$('detailBody').querySelector('[data-social="'+socialActive+'"]').focus()}});
+$('thread').addEventListener('click',e=>{const b=e.target.closest('[data-detail]');if(b)showDetails(b.dataset.detail,b)});
 const row=(k,v)=>'<div class="line"><b>'+k+'</b><span>'+v+'</span></div>';
 function render(){
  const a=sum(start,end),day=start===end,period=day?short(start):short(start)+' – '+short(end),un=a.leads-a.worked;
@@ -73,12 +108,12 @@ function render(){
  const detail=view==='sales'?row('Заявки в работе',fmt(a.worked)+' / '+fmt(a.leads))+row('Квалифицированы',fmt(a.qualified))+row('Новые / повторные оплаты',fmt(a.primary)+' / '+fmt(a.repeat))+row('Поступления',money(a.revenue))+'<p class="minor">Оплаты за период, в том числе по заявкам прошлых дней.</p>':
  view==='marketing'?a.channels.map((c,j)=>row(names[j],fmt(c[3])+' лидов'+(j<2?' · CTR '+rat(c[1],c[0])+' · CPL '+money(Math.round(c[2]/c[3])):''))).join('')+row('Расходы',money(a.spend))+'<p class="minor">CTR = клики / показы. CPL = расходы / лиды по каналу.</p>':
  view==='tasks'?row('Создано задач',fmt(a.tasks+a.late))+row('Выполнены к сроку',fmt(a.tasks))+row('Просрочены',fmt(a.late)):'';
- $('thread').innerHTML='<div class="message user">Что с лидами?</div><div class="message"><div class="cap">СВОДКА · '+period+'</div><p>'+lead+'</p><div class="kpis">'+kpis+'</div></div>'+(view?'<div class="message user enter">'+sections[view]+'</div><div class="message enter"><div class="cap">'+sections[view].toUpperCase()+'</div>'+detail+'</div>':'');
+ $('thread').innerHTML='<div class="message user">Что с лидами?</div><div class="message"><div class="cap">СВОДКА · '+period+'</div><p>'+lead+'</p><div class="kpis">'+kpis+'</div></div>'+(view?'<div class="message user enter">'+sections[view]+'</div><div class="message enter"><div class="cap">'+sections[view].toUpperCase()+'</div>'+detail+'<button class="linkButton" type="button" data-detail="'+view+'">Открыть детали</button></div>':'');
  const controls=[];
  for(const [key,label] of [[view?'back':next,view?'К сводке':tip],...Object.entries(sections)]){
   const b=document.createElement('button');b.textContent=label;b.type='button';if(sections[key])b.setAttribute('aria-pressed',String(view===key));const i=controls.length;
   b.addEventListener('click',()=>{view=key==='back'?null:key;render();$('actions').children[i]?.focus();});controls.push(b);
  }
- $('actions').replaceChildren(...controls);$('thread').scrollTop=view?$('thread').scrollHeight:0;
+ $('actions').replaceChildren(...controls);if(detailPage)renderDetail();else $('thread').scrollTop=view?$('thread').scrollHeight:0;
 }
 </script></body></html>
