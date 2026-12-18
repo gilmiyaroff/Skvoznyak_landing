@@ -18,9 +18,14 @@
 .methods{display:grid;gap:6px;grid-template-columns:repeat(3,minmax(0,1fr))}.methods button{font-size:.79rem;padding-inline:3px}.gate .choices #authHint{margin:0}
 
 .head-tools{display:flex;align-items:center;gap:5px}.head-tools button{padding-inline:8px}.head-tools select{max-width:106px}.chathead{gap:7px}.chathead small{font-size:.69rem}.detail-panel{overflow:auto;overscroll-behavior:contain;padding:15px clamp(13px,4vw,28px) calc(15px + var(--safe))}.detail-panel h2{font:400 clamp(1.8rem,8vw,2.45rem)/1.12 Georgia,serif;margin:17px 0 5px}.detail-panel small{color:var(--muted)}.detail-panel .sheet{border:1px solid var(--line);background:#20302b;border-radius:14px;padding:14px;margin:14px 0}.detail-panel .sheet h3{margin:0 0 8px;font-size:.98rem}.detail-panel .row-buttons{display:flex;gap:6px;flex-wrap:wrap;margin:11px 0}.row-buttons button{font-size:.8rem}.spark{width:100%;height:auto;max-height:160px;display:block;margin-top:12px}.trend-foot{display:flex;justify-content:space-between;color:var(--muted);font-size:.76rem}.linkButton{margin-top:7px;color:#f5d5af;background:none;border-color:#77634f;font-size:.82rem}.sections-grid{display:grid;gap:8px;margin-top:13px}.sections-grid button{text-align:left;padding:12px}.sections-grid button span{display:block;color:#d0d8d0;font-size:.77rem;margin-top:2px}
-#yurt3d{position:absolute;inset:0;z-index:-2;width:100%;height:100%;opacity:0;pointer-events:none}.cover.using-3d #yurt3d{opacity:1}.canvas-label{display:none}.cover.using-3d .canvas-label{display:inline}.cover.using-3d .cover-art{visibility:hidden}@media(min-width:960px){.app{width:min(100%,980px)}.detail-panel .sheet{padding:20px}.detail-panel .line{font-size:.96rem}.detail-panel .spark{max-height:235px}.detail-panel .sections-grid{grid-template-columns:1fr 1fr}.message{max-width:min(90%,670px)}} </style></head><body>
+#yurt3d{position:absolute;inset:0;z-index:-2;width:100%;height:100%;opacity:0;pointer-events:none}.cover.using-3d #yurt3d{opacity:1}.canvas-label{display:none}.cover.using-3d .canvas-label{display:inline}.cover.using-3d .cover-art{visibility:hidden}@media(min-width:960px){.app{width:min(100%,980px)}.detail-panel .sheet{padding:20px}.detail-panel .line{font-size:.96rem}.detail-panel .spark{max-height:235px}.detail-panel .sections-grid{grid-template-columns:1fr 1fr}.message{max-width:min(90%,670px)}} 
+.landscape{position:fixed;inset:0;overflow:hidden;isolation:isolate;z-index:5;background:#817553;pointer-events:none}.landscape .ridge,.landscape .meadow{position:absolute;inset:-5%;background:url('./morning-steppe.webp') center 64%/cover no-repeat;filter:blur(5px);transform:scale(1.05)}.landscape .ridge{translate:calc(var(--land-x,0px)*.35) calc(var(--land-y,0px)*.25);transition:translate .5s ease-out;animation:ridge-drift 17s ease-in-out infinite alternate}.landscape .meadow{filter:blur(4px);mask-image:linear-gradient(transparent 48%,#000 82%);translate:calc(var(--land-x,0px)*.9) calc(var(--land-y,0px)*.45);transition:translate .36s ease-out;animation:grass-drift 11s ease-in-out infinite alternate}.landscape::after{content:'';position:absolute;inset:0;background:linear-gradient(130deg,#e6b76630,transparent 56%,#1930283b),#09171528;animation:morning-bloom .7s ease-out both}
+.cinema .gate{background:#17231fdd;border-color:#d2b89486;backdrop-filter:blur(10px)}.cinema .gate::backdrop{background:#0a141527;backdrop-filter:none}.sample-auth{display:grid;gap:6px;margin:0 0 10px}.sample-field{border:1px solid #a6ad9b59;padding:7px 10px;border-radius:8px;background:#0c19176b;display:grid;gap:1px;font-size:.87rem}.sample-field b{font-weight:600;color:#d2dbd0;font-size:.72rem}
+.cover.cinema-opening .cover-art{animation:fly .69s cubic-bezier(.24,.68,.18,1) both}.cover.cinema-opening .door-leaf.left{animation:openleft .55s ease-out both}.cover.cinema-opening .door-leaf.right{animation:openright .55s ease-out both}.cover.cinema-opening .door-light{animation:glow .52s ease both}
+@keyframes ridge-drift{from{transform:scale(1.04) translateX(-.34%)}to{transform:scale(1.07) translateX(.35%)}}@keyframes grass-drift{from{transform:scale(1.05) translateX(1.1%) rotate(-.25deg)}to{transform:scale(1.08) translateX(-.9%) rotate(.23deg)}}@keyframes morning-bloom{0%{background-color:#f4d9aaa8}100%{background-color:#09171528}}
+</style></head><body>
 <section class="cover" id="cover" aria-label="Вход в Есік"><button class="door-target" id="doorTarget" aria-label="Есікті ашу" type="button"></button><canvas id="yurt3d" aria-hidden="true"></canvas><div class="cover-art" aria-hidden="true"><div class="cover-photo"></div><div class="door-light"></div><div class="door-leaf left"></div><div class="door-leaf right"></div></div><div class="topline"><span class="brand">SKVOZNYAK</span><span class="pill"><span class="canvas-label">3D · </span>Публичное демо</span></div><div></div><div class="cover-foot"><h1 lang="kk">Есік</h1><p>Утренняя сводка по лидам и оплатам</p><button id="open" class="primary" lang="kk">Есікті ашу</button></div></section>
-<dialog id="gate" class="gate"><div class="minor">ДЕМОНСТРАЦИЯ ВХОДА</div><h2>Доступ к сводке</h2><p>В рабочем продукте здесь появится защищённый вход. В этой версии только вымышленные данные: пароль, Face ID и отпечаток не запрашиваются.</p><div class="choices"><div id="authMethods" class="methods"><button type="button" data-demo-method="Apple">Через Apple</button><button type="button" data-demo-method="Google">Через Google</button><button type="button" data-demo-method="Телефон">По телефону</button></div><p id="authHint" class="minor" role="status">Это макет входа. Для просмотра не надо вводить данные.</p><button id="enter" class="primary" type="button">Продолжить в демо</button><button id="repeat" type="button">Пример следующего входа</button></div><button id="cancel" type="button" data-back>Назад</button></dialog>
+<div id="landscape" class="landscape" aria-hidden="true" hidden><div class="ridge"></div><div class="meadow"></div></div><dialog id="gate" class="gate"><div class="minor">ДЕМОНСТРАЦИЯ ВХОДА</div><h2>Доступ к сводке</h2><p>В рабочем продукте здесь появится защищённый вход. В этой версии только вымышленные данные: пароль, Face ID и отпечаток не запрашиваются.</p><div class="sample-auth" id="sampleAuth" hidden><div class="sample-field"><b>Демо-почта</b><span>demo@example.com</span></div><div class="sample-field"><b>Демо-пароль</b><span aria-label="demo-demo">•••••••••</span></div></div><div class="choices"><div id="authMethods" class="methods"><button type="button" data-demo-method="Apple">Через Apple</button><button type="button" data-demo-method="Google">Через Google</button><button type="button" data-demo-method="Телефон">По телефону</button></div><p id="authHint" class="minor" role="status">Это макет входа. Для просмотра не надо вводить данные.</p><button id="enter" class="primary" type="button">Продолжить в демо</button><button id="repeat" type="button">Пример следующего входа</button></div><button id="cancel" type="button" data-back>Назад</button></dialog>
 <main class="app" id="app" hidden><header><div class="chathead"><div><h1 lang="kk">Есік</h1><small>SKVOZNYAK · Синтетические данные</small></div><div class="head-tools"><select id="periodSelect" aria-label="Период отчёта"></select><button id="allSections" type="button">Разделы</button></div></div><form id="custom" hidden><div class="date-row"><label>С <input id="from" type="date" required></label><label>По <input id="to" type="date" required></label><button type="submit">Показать</button></div><span id="dateError" class="minor" role="alert"></span></form></header><div id="thread" class="thread" role="log" aria-live="polite" tabindex="0"></div><section id="detailPanel" class="detail-panel" aria-label="Детализация" hidden><button id="backChat" type="button">← К чату</button><div id="detailBody"></div></section><footer id="chatFooter"><div id="actions" class="actions" aria-label="Что посмотреть"></div></footer></main>
 <script>
 'use strict';
@@ -50,17 +55,28 @@ function sum(from,to){
 
 presets.day[0]='За 24 часа';
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cinema=new URLSearchParams(location.search).get('scene')==='3d';
+if(cinema){document.body.classList.add('cinema');const scenic=new Image();scenic.src='./morning-steppe.webp';}
 function showGate(){
- $('cover').classList.add('peek');$('authHint').textContent='Это макет входа. Для просмотра не надо вводить данные.';
- $('gate').showModal();$('enter').focus();
+ if($('gate').open||$('cover').classList.contains('cinema-opening'))return;
+ $('authHint').textContent=cinema?'Пример уже заполнен. Никакие данные не отправляются.':'Это макет входа. Для просмотра не надо вводить данные.';
+ if(!cinema){$('cover').classList.add('peek');$('gate').showModal();$('enter').focus();return;}
+ $('sampleAuth').hidden=false;$('enter').textContent='Войти в демо';$('cover').classList.add('cinema-opening');
+ document.dispatchEvent(new Event('esik-open-3d'));
+ const reveal=()=>{$('landscape').hidden=false;document.dispatchEvent(new Event('esik-stop-3d'));$('gate').showModal();$('enter').focus()};
+ if(reduced())reveal();else setTimeout(reveal,560);
 }
+window.addEventListener('pointermove',e=>{if($('landscape').hidden||reduced()||e.pointerType!=='mouse')return;
+ const x=(e.clientX/innerWidth-.5)*18,y=(e.clientY/innerHeight-.5)*12;$('landscape').style.setProperty('--land-x',x+'px');$('landscape').style.setProperty('--land-y',y+'px')});
 $('open').addEventListener('click',showGate);$('doorTarget').addEventListener('click',showGate);
 $('authMethods').addEventListener('click',e=>{const mode=e.target.dataset.demoMethod;if(mode)$('authHint').textContent='Выбран способ: '+mode+'. В демо никаких данных не запрашиваем.';});
 $('repeat').addEventListener('click',()=>{$('authHint').textContent='После регистрации здесь можно предложить быстрый повторный вход. В реальном продукте подтверждение делает устройство; демо не проверяет Face ID.';});
 $('cancel').addEventListener('click',()=>{$('gate').close();$('open').focus()});
-$('gate').addEventListener('close',()=>{$('cover').classList.remove('peek')});
+$('gate').addEventListener('close',()=>{$('cover').classList.remove('peek','cinema-opening');if(cinema)$('landscape').hidden=true});
 $('cover').addEventListener('pointermove',e=>{if(reduced()||e.pointerType!=='mouse'||$('gate').open||$('open').disabled)return;const x=(e.clientX/innerWidth-.5)*14,y=(e.clientY/innerHeight-.5)*9;$('cover').style.setProperty('--pan-x',x+'px');$('cover').style.setProperty('--pan-y',y+'px')});
-$('enter').addEventListener('click',()=>{$('gate').close();$('open').disabled=true;$('app').hidden=false;render();$('cover').classList.add('opening');const done=()=>{$('cover').hidden=true;$('thread').focus()};if(reduced())done();else setTimeout(done,890)});
+$('enter').addEventListener('click',()=>{$('gate').close();$('open').disabled=true;$('app').hidden=false;render();
+  if(cinema){$('landscape').hidden=true;$('cover').hidden=true;$('thread').focus();return}
+  $('cover').classList.add('opening');const done=()=>{$('cover').hidden=true;$('thread').focus()};if(reduced())done();else setTimeout(done,890)});
 for(const [key,[label]] of Object.entries(presets)){const o=document.createElement('option');o.value=key;o.textContent=label;$('periodSelect').append(o)}
 for(const id of ['from','to']){$(id).min=iso(-limit);$(id).max=iso(0)}$('from').value=iso(-6);$('to').value=iso(0);
 $('periodSelect').addEventListener('change',()=>{mode=$('periodSelect').value;$('custom').hidden=mode!=='custom';$('dateError').textContent='';if(mode==='custom'){$('from').focus();return}start=presets[mode][1];end=0;view=null;render()});
@@ -122,7 +138,7 @@ if(param.get('scene')==='3d'&&!media.matches&&!document.querySelector('#cover').
 async function setup(){
  const canvas=document.querySelector('#yurt3d'), cover=document.querySelector('#cover');
  const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js');
- if(cover.hidden||cover.classList.contains('opening')||media.matches)return;
+ if(cover.hidden||cover.classList.contains('opening')||cover.classList.contains('cinema-opening')||media.matches)return;
  const scene=new THREE.Scene();scene.background=new THREE.Color('#131513');scene.fog=new THREE.Fog('#231b15',9,21);
  const renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power'});
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;
@@ -203,7 +219,7 @@ async function setup(){
  };
  const visibility=()=>{visible=!document.hidden};const motion=()=>{if(media.matches)close()};
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();close()},{once:true});
- $('enter').addEventListener('click',()=>{anim=performance.now();},{once:true});
+ document.addEventListener('esik-open-3d',()=>{anim=performance.now()},{once:true});document.addEventListener('esik-stop-3d',close,{once:true});
  cover.addEventListener('pointermove',point);window.addEventListener('resize',resize);document.addEventListener('visibilitychange',visibility);media.addEventListener?.('change',motion);resize();
  function frame(now){
   if(cover.hidden||disposed){close();return}
